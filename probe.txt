@@ -1,0 +1,79 @@
+ANDROID_HOME=/usr/local/lib/android/sdk
+ANDROID_SDK_ROOT=/usr/local/lib/android/sdk
+SDK=/usr/local/lib/android/sdk
+build-tools
+cmake
+cmdline-tools
+extras
+licenses
+ndk
+packages-list.txt
+platform-tools
+platforms
+--- build-tools ---
+34.0.0
+35.0.0
+35.0.1
+36.0.0
+36.1.0
+37.0.0
+--- platforms ---
+android-34
+android-34-ext10
+android-34-ext11
+android-34-ext12
+android-34-ext8
+android-35
+android-35-ext14
+android-35-ext15
+android-36
+android-36-ext18
+android-36-ext19
+android-36.1
+android-37.0
+android-37.1
+android-37.2
+android-37.2-beta1
+android-37.2-beta2
+android-37.2-beta3
+android-37.2-ext25
+android-38.0-beta1
+--- java ---
+openjdk version "25.0.5.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)
+/usr/bin/javac
+/usr/bin/keytool
+/usr/bin/zip
+/usr/bin/unzip
+BT=37.0.0
+NOTICE.txt
+aapt
+aapt2
+aarch64-linux-android-ld
+aidl
+apksigner
+arm-linux-androideabi-ld
+bcc_compat
+core-lambda-stubs.jar
+d8
+dexdump
+i686-linux-android-ld
+lib
+lib64
+lld
+lld-bin
+llvm-rs-cc
+mipsel-linux-android-ld
+package.xml
+renderscript
+runtime.properties
+source.properties
+split-select
+x86_64-linux-android-ld
+zipalign
+platform: android-38.0-beta1
+--- d8/aapt2 ---
+/usr/local/lib/android/sdk/build-tools/37.0.0/aapt2
+/usr/local/lib/android/sdk/build-tools/37.0.0/apksigner
+/usr/local/lib/android/sdk/build-tools/37.0.0/d8
+/usr/local/lib/android/sdk/build-tools/37.0.0/zipalign
