@@ -36,10 +36,45 @@ jobs:
       - name: Build the APK with the Android SDK build-tools
         run: node scripts/build-apk.mjs --out dist/LingoMaster.apk
 
-      - name: Show APK details
+      - name: Verify APK contents
         run: |
+          set -e
           ls -lh dist/LingoMaster.apk
           sha256sum dist/LingoMaster.apk | tee dist/LingoMaster.apk.sha256
+          unzip -l dist/LingoMaster.apk > dist/apk-contents.txt
+          cat dist/apk-contents.txt
+          echo "--- required entries ---"
+          for entry in AndroidManifest.xml classes.dex resources.arsc                        assets/www/index.html assets/www/offline-bundle.js assets/www/native-bridge.js; do
+            unzip -l dist/LingoMaster.apk "$entry" >/dev/null 2>&1 || { echo "MISSING $entry"; exit 1; }
+            echo "OK $entry"
+          done
+          # All Next.js chunks must be bundled so the app works offline.
+          chunk_count=$(unzip -l dist/LingoMaster.apk | grep -c "assets/www/_next/static/chunks/..*\.js" || true)
+          echo "next chunks bundled: $chunk_count"
+          [ "$chunk_count" -ge 3 ] || { echo "not enough Next.js chunks bundled"; exit 1; }
+          {
+            echo "LingoMaster — gamified AI language-learning demo for Android."
+            echo ""
+            echo "- 9 languages (English, Spanish, French, Japanese, German, Italian, Portuguese, Chinese, Korean)"
+            echo "- 19 units, 42 lessons, 76 interactive exercises bundled offline"
+            echo "- Lessons, hearts, streaks, gems, quests, vocabulary notebook, AI tutor, profile & photo upload"
+            echo "- Works completely offline: no server, no network permission needed"
+            echo ""
+            echo "**Install:** download \`LingoMaster.apk\` below, open it on your Android phone"
+            echo "(allow \"Install unknown apps\" for your browser/file manager when prompted)."
+            echo ""
+            echo "Built from commit \`${{ github.sha }}\` on \`${{ github.ref_name }}\`."
+            echo ""
+            echo "SHA-256: \`$(cut -d' ' -f1 dist/LingoMaster.apk.sha256)\`"
+            echo ""
+            echo "<details><summary>APK contents</summary>"
+            echo ""
+            echo '```'
+            cat dist/apk-contents.txt
+            echo '```'
+            echo ""
+            echo "</details>"
+          } > dist/apk-release-notes.txt
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -56,18 +91,7 @@ jobs:
         with:
           tag_name: apk-latest
           name: LingoMaster APK (latest)
-          body: |
-            LingoMaster — gamified AI language-learning demo for Android.
-
-            - 9 languages (English, Spanish, French, Japanese, German, Italian, Portuguese, Chinese, Korean)
-            - 19 units, 42 lessons, 76 interactive exercises bundled offline
-            - Lessons, hearts, streaks, gems, quests, vocabulary notebook, AI tutor, profile & photo upload
-            - Works completely offline: no server, no network permission needed
-
-            **Install:** download `LingoMaster.apk` below, open it on your Android phone
-            (allow "Install unknown apps" for your browser/file manager when prompted).
-
-            Built from commit `${{ github.sha }}` on `${{ github.ref_name }}`.
+          body_path: dist/apk-release-notes.txt
           files: |
             dist/LingoMaster.apk
             dist/LingoMaster.apk.sha256
