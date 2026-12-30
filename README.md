@@ -55,6 +55,37 @@ to move the app port without passing flags. PGlite is a dev-only dependency — 
 point `DATABASE_URL` at a real Postgres instance (see [Quick start](#quick-start) above) and ignore
 `scripts/demo.mjs`.
 
+## Download the Android app (APK)
+
+A ready-to-install Android build is published to the rolling pre-release
+[`apk-latest`](https://github.com/rishabhdev689-spec/vigo/releases/tag/apk-latest):
+
+**⬇️ [LingoMaster.apk](https://github.com/rishabhdev689-spec/vigo/releases/download/apk-latest/LingoMaster.apk)** (checksum: `LingoMaster.apk.sha256`)
+
+The APK is a small WebView shell around an offline static export of this app, so it needs **no server
+and no internet connection** (it does not even request the `INTERNET` permission):
+
+- all 9 languages, 19 units, 42 lessons and 76 exercises are bundled inside the APK;
+- the `/api/*` routes are replaced by an in-memory shim (`src/offline/`) that runs the real seed data
+  and mirrors the server's responses, so progress, XP, hearts, gems, streaks, vocabulary and the AI tutor
+  all work offline and persist in the WebView's `localStorage`;
+- Android text-to-speech is wired to `window.speechSynthesis` so "Listen" buttons speak the lesson
+  language; profile-photo upload uses the system file picker.
+
+**To install:** open the link on an Android phone, download the file, tap it and allow
+"Install unknown apps" for your browser or file manager when prompted (Android 7.0+ / API 24 or newer).
+
+**To rebuild:** `.github/workflows/android.yml` runs on every push to `main` and on this project's
+branch, and re-uploads the APK to the same `apk-latest` release. Locally, after building the offline
+export, run `node scripts/make-icon.mjs` and `node scripts/build-apk.mjs --out dist/LingoMaster.apk`
+(this needs a JDK and an Android SDK with `aapt2`, `d8`, `apksigner` and `zipalign`; no Gradle required):
+
+```bash
+node scripts/build-offline.mjs   # static export + offline API shim -> out/
+node scripts/make-icon.mjs       # launcher icons -> android/res/mipmap-*/ic_launcher.png
+node scripts/build-apk.mjs --out dist/LingoMaster.apk
+```
+
 ## Languages
 
 | Code | Language   | Speech code | Course content (seed)                                   |
@@ -109,6 +140,9 @@ typing exercise shows language-specific accent keys (e.g. `ñ` for Spanish, `ß`
 | `npm run db:generate`| Generate SQL migrations into `./drizzle`                       |
 | `npm run db:seed`    | Seed languages, units, lessons, exercises, demo user + vocab   |
 | `npm run db:studio`  | Open Drizzle Studio                                            |
+| `npm run android:offline` | Build the static offline web export into `out/`            |
+| `npm run android:apk` | Package `out/` into `dist/LingoMaster.apk` (needs Android SDK) |
+| `npm run android:build` | `android:offline` + `android:apk`                           |
 
 CI (`.github/workflows/ci.yml`) runs `npm ci`, lint, typecheck, test and build on every push/PR.
 
