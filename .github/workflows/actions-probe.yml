@@ -1,10 +1,20 @@
 name: Actions probe
 on:
-  push:
-    branches: [arena/41efc8f2-vigo]
   workflow_dispatch:
 jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "actions-ok" && ls /usr/local/lib/android/sdk 2>/dev/null | head -5 && java -version 2>&1 | head -2
+      - name: Probe android toolchain
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          for d in /usr/local/lib/android/sdk /opt/android-sdk /usr/lib/android-sdk; do [ -d "$d" ] && echo "FOUND $d"; done
+          SDK=${ANDROID_HOME:-/usr/local/lib/android/sdk}
+          ls "$SDK" || true
+          echo "--- build-tools ---"; ls "$SDK/build-tools" || true
+          echo "--- platforms ---"; ls "$SDK/platforms" || true
+          echo "--- java ---"; java -version 2>&1 | head -2; which javac keytool zip unzip
+          BT=$(ls "$SDK/build-tools" 2>/dev/null | sort -V | tail -1)
+          echo "BT=$BT"; ls "$SDK/build-tools/$BT" | head -20
+          echo "latest platform: $(ls "$SDK/platforms" | sort -V | tail -1)"
