@@ -58,7 +58,7 @@ point `DATABASE_URL` at a real Postgres instance (see [Quick start](#quick-start
 
 | Code | Language   | Speech code | Course content (seed)                                   |
 | ---- | ---------- | ----------- | ------------------------------------------------------- |
-| `en` | English    | `en-GB`     | 2 units, 4 lessons, 10 exercises (translate into English) |
+| `en` | English    | `en-GB`     | 4 units, 8 lessons, 18 exercises (translate into English) |
 | `es` | Spanish    | `es-ES`     | 4 units, 16 lessons, 17 exercises                        |
 | `fr` | French     | `fr-FR`     | 2 units, 4 lessons, 4 exercises                          |
 | `ja` | Japanese   | `ja-JP`     | 1 unit, 2 lessons, 3 exercises                           |
@@ -78,6 +78,9 @@ shared by request validation (`src/lib/http.ts`), the AI tutor and the UI. To ad
 
 The English track is written for beginners whose app language is English: exercises ask the learner to
 translate **into English** and speak English out loud, while exercise prompts and explanations stay in English.
+English is also the default learning language for the demo user — the path opens straight onto the English
+course (Units 1–2 greetings & café, Units 3–4 everyday life & getting around), and the header picker lists it
+first with a "Popular" badge.
 CJK answers (Chinese, Japanese, Korean) are compared with whitespace ignored and no fuzzy matching, and the
 typing exercise shows language-specific accent keys (e.g. `ñ` for Spanish, `ß` for German, `。` for Chinese).
 

@@ -140,6 +140,53 @@ const GUIDEBOOK_DATA: Record<string, Record<number, GuidebookContent>> = {
       culturalTip:
         "Tipping in the UK is usually 10% in sit-down restaurants; in cafés, rounding up or leaving a pound or two is common.",
     },
+    3: {
+      keyPhrases: [
+        { term: "What time is it?", translation: "Asking for the time", pronunciation: "wot TYM iz it" },
+        { term: "It's half past eight.", translation: "8:30", pronunciation: "its hahf pahst AYT" },
+        { term: "I get up at seven o'clock.", translation: "Daily routine", pronunciation: "ay get UP at SEV-en uh-KLOK" },
+        { term: "I have breakfast at eight.", translation: "Morning meal", pronunciation: "ay hav BREK-fust at AYT" },
+        { term: "In the evening / at night", translation: "Time prepositions", pronunciation: "in thee EEV-ning / at NYT" },
+      ],
+      grammarTips: [
+        {
+          rule: "at / on / in for time",
+          explanation: "Use 'at' for clock times and 'at night', 'on' for days and dates, 'in' for months, years and parts of the day (in the morning).",
+          example: "I get up at seven. → I go to work on Monday. → It rains in April.",
+        },
+        {
+          rule: "Questions with 'What time…?'",
+          explanation: "Put 'What time' + verb + subject: 'What time is it?', 'What time does breakfast start?'",
+          example: "What time is breakfast? / It's at eight o'clock.",
+        },
+      ],
+      culturalTip:
+        "The UK switches between the 12-hour clock in speech ('half past seven') and the 24-hour clock on timetables and train tickets (07:30, 19:30).",
+    },
+    4: {
+      keyPhrases: [
+        { term: "Excuse me, where is the station?", translation: "Stopping someone to ask", pronunciation: "ik-SKYOOZ mee, wair iz thuh STAY-shun" },
+        { term: "Go straight on.", translation: "Keep walking forward", pronunciation: "goh strayt ON" },
+        { term: "Take the second right.", translation: "Turn right at the second street", pronunciation: "tayk thuh SEK-und RYT" },
+        { term: "I have a reservation for two nights.", translation: "Hotel check-in", pronunciation: "ay hav uh rez-er-VAY-shun for too NYTS" },
+        { term: "Could you call a taxi for me?", translation: "Polite request", pronunciation: "kood yoo kawl uh TAK-see for MEE" },
+      ],
+      grammarTips: [
+        {
+          rule: "by + transport",
+          explanation: "Use 'by' with no article for transport: by bus, by train, by underground, by car — but 'on foot'.",
+          example: "I go to the centre by underground. / I go on foot.",
+        },
+        {
+          rule: "Polite requests with 'Could you…?'",
+          explanation: "'Could you…' is more polite than 'Can you…' and is the normal choice with strangers and hotel staff.",
+          example: "Could you call a taxi for me, please? / Could you give me a wake-up call at seven?",
+        },
+      ],
+      culturalTip:
+        "British English says 'the underground' (or 'the Tube' in London) and 'the city centre'; American English says 'the subway' and 'downtown'.",
+    },
+
   },
   fr: {
     1: {

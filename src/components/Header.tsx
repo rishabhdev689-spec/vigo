@@ -72,7 +72,7 @@ export function Header({
           {langDropdownOpen && (
             <div className="absolute left-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border-2 border-slate-200 p-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
               <div className="text-xs font-bold uppercase text-slate-400 px-3 py-1.5">
-                My Languages
+                I want to learn
               </div>
               {languageOptions.map((lang) => {
                 const isSelected = lang.code === user?.targetLanguage;
@@ -93,7 +93,14 @@ export function Header({
                     <div className="flex items-center gap-2.5">
                       <span className="text-xl">{lang.flag}</span>
                       <div>
-                        <div className="font-bold text-slate-800">{lang.name}</div>
+                        <div className="font-bold text-slate-800">
+                          {lang.name}
+                          {lang.code === "en" && (
+                            <span className="ml-2 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-emerald-700">
+                              Popular
+                            </span>
+                          )}
+                        </div>
                         <div className="text-xs text-slate-400">{lang.nativeName}</div>
                       </div>
                     </div>

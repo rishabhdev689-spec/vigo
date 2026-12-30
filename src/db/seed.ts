@@ -1,7 +1,9 @@
 import { users, languages, units, lessons, exercises, userLessonProgress, vocabulary, aiChatMessages } from "./schema";
 import { enUnits, enLessons, enExercises, ptUnits, ptLessons, ptExercises } from "./content-en-pt";
 import { zhUnits, zhLessons, zhExercises, koUnits, koLessons, koExercises } from "./content-zh-ko";
+import { enExtraUnits, enExtraLessons, enExtraExercises } from "./content-en-extra";
 import { progressId, vocabId } from "@/lib/game";
+import { and, eq, inArray } from "drizzle-orm";
 
 type SeedDb = ReturnType<typeof import("./index").getDb> & object;
 
@@ -97,7 +99,7 @@ export async function seedDatabase(db: SeedDb) {
     name: "Alex Learner",
     email: "alex@example.com",
     avatar: "owl",
-    targetLanguage: "es",
+    targetLanguage: "en",
     hearts: 5,
     maxHearts: 5,
     gems: 320,
@@ -943,7 +945,13 @@ export async function seedDatabase(db: SeedDb) {
     lessons: any[];
     exercises: any[];
   }[] = [
-    { code: "en", name: "English", units: enUnits, lessons: enLessons, exercises: enExercises },
+    {
+      code: "en",
+      name: "English",
+      units: [...enUnits, ...enExtraUnits],
+      lessons: [...enLessons, ...enExtraLessons],
+      exercises: [...enExercises, ...enExtraExercises],
+    },
     { code: "pt", name: "Portuguese", units: ptUnits, lessons: ptLessons, exercises: ptExercises },
     { code: "zh", name: "Chinese", units: zhUnits, lessons: zhLessons, exercises: zhExercises },
     { code: "ko", name: "Korean", units: koUnits, lessons: koLessons, exercises: koExercises },
@@ -963,15 +971,17 @@ export async function seedDatabase(db: SeedDb) {
   }
 
   // 4. Seed User Progress
-  // Alex has completed lesson 1 with 3 stars, lesson 2 is unlocked.
+  // Alex has completed the first English lesson with 3 stars; the next lesson is
+  // unlocked. (The Spanish track starts at lesson 1 — the old Spanish progress rows
+  // are removed below so switching tracks shows a clean path.)
   // Deterministic ids shared with the API (progressId) so completions update
   // the same row instead of creating a duplicate.
   await db
     .insert(userLessonProgress)
     .values({
-      id: progressId("user_default", "es_u1_l1"),
+      id: progressId("user_default", "en_u1_l1"),
       userId: "user_default",
-      lessonId: "es_u1_l1",
+      lessonId: "en_u1_l1",
       status: "completed",
       stars: 3,
       completedAt: new Date(),
@@ -984,13 +994,24 @@ export async function seedDatabase(db: SeedDb) {
   await db
     .insert(userLessonProgress)
     .values({
-      id: progressId("user_default", "es_u1_l2"),
+      id: progressId("user_default", "en_u1_l2"),
       userId: "user_default",
-      lessonId: "es_u1_l2",
+      lessonId: "en_u1_l2",
       status: "unlocked",
       stars: 0,
     })
     .onConflictDoNothing();
+
+  // Remove the old Spanish starter progress rows (pre-English default) so the
+  // Spanish track also starts clean for existing demo databases.
+  await db
+    .delete(userLessonProgress)
+    .where(
+      and(
+        eq(userLessonProgress.userId, "user_default"),
+        inArray(userLessonProgress.lessonId, ["es_u1_l1", "es_u1_l2"])
+      )
+    );
 
   // 5. Seed Vocabulary Bank
   const initialVocab = [

@@ -79,7 +79,7 @@ export const enExercises = [
     sourceText: "¡Hola! ¿Cómo estás?",
     targetText: "Hello! How are you?",
     audioText: "Hello! How are you?",
-    phonetic: "heh-LOH, how ar yoo",
+    phonetic: "heh-LOH! how ar YOO",
     options: ["Hello!", "How", "are", "you?", "Goodbye", "water", "cat", "yesterday"],
     explanation: "In English, questions with 'to be' put the verb before the subject: 'You are' → 'Are you?'",
   },

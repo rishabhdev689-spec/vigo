@@ -169,3 +169,34 @@ describe("exercise ordering", () => {
     }
   });
 });
+
+describe("English track is the default learning language", () => {
+  it("has a complete beginner course (4 units, 8 lessons) with all exercise skills", async () => {
+    const { enUnits, enLessons, enExercises } = await import("./content-en-pt");
+    const { enExtraUnits, enExtraLessons, enExtraExercises } = await import("./content-en-extra");
+    const units = [...enUnits, ...enExtraUnits];
+    const lessons = [...enLessons, ...enExtraLessons];
+    const exercises = [...enExercises, ...enExtraExercises];
+    expect(units.length).toBeGreaterThanOrEqual(4);
+    expect(lessons.length).toBeGreaterThanOrEqual(8);
+    expect(exercises.length).toBeGreaterThanOrEqual(18);
+    // Unit contents must be conflict-free once merged with the extra units.
+    expect(new Set(units.map((u) => u.id)).size).toBe(units.length);
+    expect(new Set(lessons.map((l) => l.id)).size).toBe(lessons.length);
+    expect(new Set(exercises.map((e) => e.id)).size).toBe(exercises.length);
+    const skills = new Set(exercises.map((e) => e.skill));
+    for (const skill of ["reading", "writing", "listening", "speaking"]) {
+      expect(skills.has(skill), `missing skill ${skill}`).toBe(true);
+    }
+  });
+
+  it("asks beginners to produce English, with English target sentences", async () => {
+    const { enExercises } = await import("./content-en-pt");
+    const { enExtraExercises } = await import("./content-en-extra");
+    for (const ex of [...enExercises, ...enExtraExercises]) {
+      // Every typed/speaking target is plain English: ASCII plus the pound sign.
+      // (Explanations may contain loanwords like "cafés", so they are not checked.)
+      expect(ex.targetText, ex.id).toMatch(/^[\x20-\x7E£]+$/);
+    }
+  });
+});
