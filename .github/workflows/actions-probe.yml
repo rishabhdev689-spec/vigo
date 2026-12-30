@@ -1,0 +1,10 @@
+name: Actions probe
+on:
+  push:
+    branches: [arena/41efc8f2-vigo]
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "actions-ok" && ls /usr/local/lib/android/sdk 2>/dev/null | head -5 && java -version 2>&1 | head -2
