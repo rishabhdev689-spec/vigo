@@ -1,0 +1,97 @@
+#!/usr/bin/env node
+/**
+ * One-command local demo:
+ *   1. starts PGlite (Postgres compiled to WebAssembly) on 127.0.0.1:5433 and
+ *      exposes it over the Postgres wire protocol so the app can use `pg`
+ *   2. creates the schema from the generated SQL migration in ./drizzle
+ *   3. seeds all languages, lessons, exercises, vocabulary and chat history
+ *   4. starts `next dev` with DATABASE_URL pointing at the demo database
+ *
+ * Usage: npm run demo            (extra args are forwarded to `next dev`, e.g. `npm run demo -- -p 3001`)
+ * Env:   PGLITE_PORT (5433), PGLITE_DATA_DIR (./.pglite), DEMO_PORT (3000)
+ */
+import { spawn } from "node:child_process";
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { PGlite } from "@electric-sql/pglite";
+import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
+
+const pgPort = Number(process.env.PGLITE_PORT || 5433);
+const dataDir = process.env.PGLITE_DATA_DIR || "./.pglite";
+const port = process.env.DEMO_PORT || "3000";
+const databaseUrl = `postgres://postgres:postgres@127.0.0.1:${pgPort}/postgres`;
+
+console.log(`[demo] starting PGlite on 127.0.0.1:${pgPort} (data: ${dataDir})`);
+const db = await PGlite.create({ dataDir });
+const server = new PGLiteSocketServer({ db, port: pgPort, host: "127.0.0.1" });
+await server.start();
+
+// 1. Create schema from the committed SQL migrations (idempotent: only when empty).
+const existing = await db.query(
+  "select table_name from information_schema.tables where table_schema = 'public' and table_name = 'users'"
+);
+if (existing.rows.length === 0) {
+  const migrationsDir = path.join(process.cwd(), "drizzle");
+  let files = [];
+  try {
+    files = readdirSync(migrationsDir).filter((f) => f.endsWith(".sql")).sort();
+  } catch {
+    /* no migrations dir */
+  }
+  if (files.length === 0) {
+    console.error(
+      "[demo] no SQL migrations found in ./drizzle — run `npm run db:generate` first (needs DATABASE_URL)."
+    );
+    await server.stop();
+    await db.close();
+    process.exit(1);
+  }
+  console.log(`[demo] creating schema from ${files.length} migration file(s) …`);
+  for (const file of files) {
+    const sqlText = readFileSync(path.join(migrationsDir, file), "utf8").replace(
+      /-->\s*statement-breakpoint/g,
+      ""
+    );
+    await db.exec(sqlText);
+  }
+  console.log("[demo] schema created ✔");
+} else {
+  console.log("[demo] schema already present — reusing existing demo database");
+}
+
+// 2. Seed through the app's own seed runner over the real Postgres wire protocol,
+//    which proves the same code path production uses.
+// NOTE: must be async — the PGlite socket server lives in this process, so a
+// blocking execFileSync would deadlock the child's queries.
+const env = { ...process.env, DATABASE_URL: databaseUrl };
+console.log("\n[demo] seeding database …");
+const seedExit = await new Promise((resolve) => {
+  const seed = spawn("npx", ["tsx", "src/db/seed-runner.ts"], { stdio: "inherit", env });
+  seed.on("exit", (code) => resolve(code ?? 1));
+  seed.on("error", () => resolve(1));
+});
+if (seedExit !== 0) {
+  console.error(`[demo] seeding failed (exit ${seedExit})`);
+  await server.stop();
+  await db.close();
+  process.exit(seedExit);
+}
+
+// 3. Start the app.
+const nextArgs = ["next", "dev", "-p", port, ...process.argv.slice(2)];
+console.log(`\n[demo] starting ${nextArgs.join(" ")} (http://localhost:${port})\n`);
+const child = spawn("npx", nextArgs, { stdio: "inherit", env });
+
+async function shutdown(code = 0) {
+  try {
+    child.kill("SIGTERM");
+    await server.stop();
+    await db.close();
+  } catch {
+    /* best effort */
+  }
+  process.exit(code);
+}
+child.on("exit", (code) => shutdown(code ?? 0));
+process.on("SIGINT", () => shutdown(0));
+process.on("SIGTERM", () => shutdown(0));

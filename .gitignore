@@ -35,3 +35,5 @@ yarn-error.log*
 
 # local archives (upload artifacts, not source)
 *.zip
+# local demo database (PGlite data written by `npm run demo`)
+/.pglite/
