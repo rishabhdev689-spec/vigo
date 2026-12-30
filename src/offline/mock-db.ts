@@ -674,6 +674,9 @@ async function handleApi(path: string, init: RequestInit, url: URL): Promise<Res
 
     const aiResp = await getAIChatResponse(message, languageCode as never, scenario as never, {
       apiKey: "",
+      // The offline app never calls OpenAI; pass a fetch that rejects so the
+      // offline coach knowledge is always used and no network request is tried.
+      fetchImpl: (() => Promise.reject(new Error("offline build"))) as unknown as typeof fetch,
     });
 
     const assistantMsgId = `msg_asst_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
@@ -713,7 +716,10 @@ async function handleApi(path: string, init: RequestInit, url: URL): Promise<Res
       targetText,
       userAnswer,
       languageCode as never,
-      { apiKey: "" }
+      {
+        apiKey: "",
+        fetchImpl: (() => Promise.reject(new Error("offline build"))) as unknown as typeof fetch,
+      }
     );
     return jsonResponse(explanation);
   }

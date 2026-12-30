@@ -1,0 +1,76 @@
+name: Android APK
+
+on:
+  push:
+    branches: [arena/41efc8f2-vigo, main]
+  pull_request:
+    paths:
+      - "src/**"
+      - "android/**"
+      - "scripts/build-offline.mjs"
+      - "scripts/build-apk.mjs"
+      - "next.config.ts"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the offline web bundle (static export + offline API shim)
+        run: node scripts/build-offline.mjs
+
+      - name: Build the APK with the Android SDK build-tools
+        run: node scripts/build-apk.mjs --out dist/LingoMaster.apk
+
+      - name: Show APK details
+        run: |
+          ls -lh dist/LingoMaster.apk
+          sha256sum dist/LingoMaster.apk | tee dist/LingoMaster.apk.sha256
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LingoMaster-apk
+          path: |
+            dist/LingoMaster.apk
+            dist/LingoMaster.apk.sha256
+          if-no-files-found: error
+
+      - name: Publish APK to the rolling "apk-latest" release
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: LingoMaster APK (latest)
+          body: |
+            LingoMaster — gamified AI language-learning demo for Android.
+
+            - 9 languages (English, Spanish, French, Japanese, German, Italian, Portuguese, Chinese, Korean)
+            - 19 units, 42 lessons, 76 interactive exercises bundled offline
+            - Lessons, hearts, streaks, gems, quests, vocabulary notebook, AI tutor, profile & photo upload
+            - Works completely offline: no server, no network permission needed
+
+            **Install:** download `LingoMaster.apk` below, open it on your Android phone
+            (allow "Install unknown apps" for your browser/file manager when prompted).
+
+            Built from commit `${{ github.sha }}` on `${{ github.ref_name }}`.
+          files: |
+            dist/LingoMaster.apk
+            dist/LingoMaster.apk.sha256
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
