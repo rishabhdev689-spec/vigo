@@ -39,18 +39,20 @@ npm run demo
 ```
 
 `npm run demo` boots a self-contained demo environment and leaves the app running on
-<http://localhost:3000> with all 9 languages, lessons, exercises, vocabulary and chat history seeded:
+<http://localhost:5433> with all 9 languages, lessons, exercises, vocabulary and chat history seeded:
 
-1. starts **PGlite** — Postgres compiled to WebAssembly — on `127.0.0.1:5433` and exposes it over the
-   Postgres wire protocol, so the app talks to it with the normal `pg` driver (`DATABASE_URL` is set for you);
+1. starts **PGlite** — Postgres compiled to WebAssembly — and exposes it over the Postgres wire
+   protocol on a **Unix socket** (`./.pglite/.s.PGSQL.5432`), so the app talks to it with the normal
+   `pg` driver and no extra TCP port is opened;
 2. creates the schema from the SQL migrations in `drizzle/`;
 3. seeds the database with the app's real `src/db/seed-runner.ts`;
-4. starts `next dev`.
+4. starts `next dev` on port `5433`.
 
 The demo database is persisted in `./.pglite/` (gitignored) and reused between runs; delete that folder to
-start fresh. Extra arguments are forwarded to `next dev`, e.g. `npm run demo -- -p 3001`.
-PGlite is a dev-only dependency — production deploys should point `DATABASE_URL` at a real Postgres instance
-(see [Quick start](#quick-start) above) and ignore `scripts/demo.mjs`.
+start fresh. Extra arguments are forwarded to `next dev`, e.g. `npm run demo -- -p 3001`; set `DEMO_PORT`
+to move the app port without passing flags. PGlite is a dev-only dependency — production deploys should
+point `DATABASE_URL` at a real Postgres instance (see [Quick start](#quick-start) above) and ignore
+`scripts/demo.mjs`.
 
 ## Languages
 

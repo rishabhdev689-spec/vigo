@@ -1,30 +1,44 @@
 #!/usr/bin/env node
 /**
  * One-command local demo:
- *   1. starts PGlite (Postgres compiled to WebAssembly) on 127.0.0.1:5433 and
- *      exposes it over the Postgres wire protocol so the app can use `pg`
+ *   1. starts PGlite (Postgres compiled to WebAssembly) and exposes it over the
+ *      Postgres wire protocol on a Unix domain socket inside the data dir, so the
+ *      app can talk to it with the normal `pg` driver without opening a TCP port
+ *      (a raw Postgres port is not an HTTP server and cannot be previewed).
  *   2. creates the schema from the generated SQL migration in ./drizzle
  *   3. seeds all languages, lessons, exercises, vocabulary and chat history
- *   4. starts `next dev` with DATABASE_URL pointing at the demo database
+ *   4. starts `next dev` on DEMO_PORT (default 5433) with DATABASE_URL pointing at
+ *      the demo database
  *
  * Usage: npm run demo            (extra args are forwarded to `next dev`, e.g. `npm run demo -- -p 3001`)
- * Env:   PGLITE_PORT (5433), PGLITE_DATA_DIR (./.pglite), DEMO_PORT (3000)
+ * Env:   DEMO_PORT (5433), PGLITE_DATA_DIR (./.pglite)
  */
 import { spawn } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
 
-const pgPort = Number(process.env.PGLITE_PORT || 5433);
-const dataDir = process.env.PGLITE_DATA_DIR || "./.pglite";
-const port = process.env.DEMO_PORT || "3000";
-const databaseUrl = `postgres://postgres:postgres@127.0.0.1:${pgPort}/postgres`;
+const dataDir = path.resolve(process.env.PGLITE_DATA_DIR || "./.pglite");
+const port = process.env.DEMO_PORT || "5433";
+const socketPath = path.join(dataDir, ".s.PGSQL.5432");
+// `pg` (and drizzle-kit) accept a Unix socket directory via the `host` query parameter.
+const databaseUrl = `postgresql://postgres:postgres@localhost/postgres?host=${dataDir}`;
 
-console.log(`[demo] starting PGlite on 127.0.0.1:${pgPort} (data: ${dataDir})`);
+mkdirSync(dataDir, { recursive: true });
+// A previous run may have crashed and left the socket file behind; listen() would
+// then fail with EADDRINUSE even though nothing is listening.
+if (existsSync(socketPath)) {
+  rmSync(socketPath, { force: true });
+}
+
+console.log(`[demo] starting PGlite (data: ${dataDir}, socket: ${socketPath})`);
 const db = await PGlite.create({ dataDir });
-const server = new PGLiteSocketServer({ db, port: pgPort, host: "127.0.0.1" });
+// The app uses a `pg` Pool (max 10); default maxConnections is 1 and would reject
+// concurrent requests with "Too many connections".
+const server = new PGLiteSocketServer({ db, path: socketPath, maxConnections: 20 });
 await server.start();
+console.log(`[demo] Postgres wire server ready on ${socketPath}`);
 
 // 1. Create schema from the committed SQL migrations (idempotent: only when empty).
 const existing = await db.query(
@@ -34,7 +48,9 @@ if (existing.rows.length === 0) {
   const migrationsDir = path.join(process.cwd(), "drizzle");
   let files = [];
   try {
-    files = readdirSync(migrationsDir).filter((f) => f.endsWith(".sql")).sort();
+    files = readdirSync(migrationsDir)
+      .filter((f) => f.endsWith(".sql"))
+      .sort();
   } catch {
     /* no migrations dir */
   }
@@ -87,6 +103,7 @@ async function shutdown(code = 0) {
     child.kill("SIGTERM");
     await server.stop();
     await db.close();
+    rmSync(socketPath, { force: true });
   } catch {
     /* best effort */
   }
