@@ -7,8 +7,10 @@ on:
     paths:
       - "src/**"
       - "android/**"
+      - "src/offline/**"
       - "scripts/build-offline.mjs"
       - "scripts/build-apk.mjs"
+      - "scripts/make-icon.mjs"
       - "next.config.ts"
       - ".github/workflows/android.yml"
   workflow_dispatch:
