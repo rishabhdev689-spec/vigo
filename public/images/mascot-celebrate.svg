@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Celebrating Lingo mascot">
+  <rect width="128" height="128" rx="32" fill="#FFF4D6"/>
+  <circle cx="24" cy="24" r="5" fill="#FF4B4B"/>
+  <circle cx="104" cy="20" r="4" fill="#1CB0F6"/>
+  <circle cx="110" cy="44" r="3" fill="#CE82FF"/>
+  <circle cx="18" cy="52" r="3" fill="#FF9600"/>
+  <ellipse cx="64" cy="76" rx="30" ry="34" fill="#58CC02"/>
+  <circle cx="64" cy="48" r="24" fill="#58CC02"/>
+  <circle cx="52" cy="46" r="10" fill="#FFFFFF"/>
+  <circle cx="76" cy="46" r="10" fill="#FFFFFF"/>
+  <path d="M45 47 Q52 39 59 47" stroke="#1F2937" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M69 47 Q76 39 83 47" stroke="#1F2937" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M53 60 Q64 72 75 60 Q64 66 53 60Z" fill="#FF9600"/>
+  <path d="M34 66 Q14 54 22 40" stroke="#58CC02" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <path d="M94 66 Q114 54 106 40" stroke="#58CC02" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <path d="M26 32 l4 8 8 4 -8 4 -4 8 -4 -8 -8 -4 8 -4z" fill="#FFC800"/>
+</svg>

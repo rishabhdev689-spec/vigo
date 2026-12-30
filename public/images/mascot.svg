@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Lingo mascot owl">
+  <rect width="128" height="128" rx="32" fill="#D7F5DC"/>
+  <ellipse cx="64" cy="72" rx="34" ry="38" fill="#58CC02"/>
+  <circle cx="64" cy="42" r="26" fill="#58CC02"/>
+  <circle cx="51" cy="40" r="11" fill="#FFFFFF"/>
+  <circle cx="77" cy="40" r="11" fill="#FFFFFF"/>
+  <circle cx="52" cy="41" r="5.5" fill="#1F2937"/>
+  <circle cx="76" cy="41" r="5.5" fill="#1F2937"/>
+  <circle cx="54" cy="39" r="2" fill="#FFFFFF"/>
+  <circle cx="78" cy="39" r="2" fill="#FFFFFF"/>
+  <path d="M58 52 L70 52 L64 62 Z" fill="#FF9600"/>
+  <path d="M64 62 Q64 78 50 82 Q64 78 78 82 Q64 78 64 62Z" fill="#46A302"/>
+  <path d="M40 110 Q64 122 88 110 L88 104 Q64 114 40 104 Z" fill="#FF9600"/>
+</svg>
