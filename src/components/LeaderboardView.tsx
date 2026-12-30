@@ -2,11 +2,13 @@
 
 import React, { useState, useEffect } from "react";
 import { Trophy, Flame, ChevronUp, Shield, Clock, Sparkles } from "lucide-react";
+import { avatarEmoji } from "@/lib/profile";
 
 interface LeaderboardPlayer {
   id: string;
   name: string;
   avatar: string;
+  avatarUrl?: string | null;
   xp: number;
   streak: number;
   country: string;
@@ -105,7 +107,20 @@ export function LeaderboardView() {
                             : "bg-slate-100 text-slate-700"
                         }`}
                       >
-                        {isCurrentUser ? "🦉" : player.country}
+                        {isCurrentUser ? (
+                          player.avatarUrl ? (
+                            // eslint-disable-next-line @next/next/no-img-element -- data URL, not a remote asset
+                            <img
+                              src={player.avatarUrl}
+                              alt="Your profile photo"
+                              className="w-full h-full object-cover rounded-2xl"
+                            />
+                          ) : (
+                            <span aria-hidden>{avatarEmoji(player.avatar)}</span>
+                          )
+                        ) : (
+                          player.country
+                        )}
                       </div>
                     </div>
 

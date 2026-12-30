@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Flame, Gem, Heart, Volume2, VolumeX, ChevronDown, Check } from "lucide-react";
 import { sounds } from "@/lib/sound";
+import { avatarEmoji } from "@/lib/profile";
 
 interface HeaderProps {
   user: {
@@ -14,6 +15,8 @@ interface HeaderProps {
     xp: number;
     streak: number;
     soundEnabled: boolean;
+    avatar?: string | null;
+    avatarUrl?: string | null;
   } | null;
   languages: {
     code: string;
@@ -195,10 +198,19 @@ export function Header({
             )}
           </button>
 
-          {/* User Avatar */}
+          {/* User Avatar (uploaded photo → emoji avatar → owl) */}
           <div className="flex items-center gap-2 pl-2 border-l-2 border-slate-200">
-            <div className="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center text-white font-extrabold text-sm shadow-sm ring-2 ring-emerald-300">
-              🦉
+            <div className="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center text-white font-extrabold text-sm shadow-sm ring-2 ring-emerald-300 overflow-hidden">
+              {user?.avatarUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element -- data URL, not a remote asset
+                <img
+                  src={user.avatarUrl}
+                  alt="Your profile photo"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <span aria-hidden>{avatarEmoji(user?.avatar)}</span>
+              )}
             </div>
             <span className="hidden md:inline font-bold text-xs text-slate-600">
               {user?.name?.split(" ")[0] || "Learner"}

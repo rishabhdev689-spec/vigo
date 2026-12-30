@@ -5,6 +5,11 @@ export const users = pgTable("users", {
   name: text("name").notNull().default("Language Learner"),
   email: text("email"),
   avatar: text("avatar").default("owl"),
+  // Profile ("pofile") details — editable from the Profile/About tab.
+  avatarUrl: text("avatar_url"), // data URL of an uploaded profile photo (or null)
+  bio: text("bio").notNull().default(""),
+  country: text("country").notNull().default(""),
+  learningGoal: text("learning_goal").notNull().default(""),
   targetLanguage: text("target_language").notNull().default("es"),
   hearts: integer("hearts").notNull().default(5),
   maxHearts: integer("max_hearts").notNull().default(5),

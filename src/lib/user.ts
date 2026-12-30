@@ -12,6 +12,9 @@ export const DEMO_USER_ID = process.env.DEMO_USER_ID || "user_default";
 export const DEFAULT_USER_VALUES = {
   name: "Alex Learner",
   avatar: "owl",
+  bio: "Learning English one lesson at a time.",
+  country: "India",
+  learningGoal: "Speak English confidently at work and while travelling",
   // English is the default learning language (offered first in the picker).
   targetLanguage: "en",
   hearts: 5,

@@ -11,6 +11,7 @@ import { AITutorView } from "@/components/AITutorView";
 import { LeaderboardView } from "@/components/LeaderboardView";
 import { QuestsView } from "@/components/QuestsView";
 import { VocabularyView } from "@/components/VocabularyView";
+import { ProfileView } from "@/components/ProfileView";
 import { sounds } from "@/lib/sound";
 import { RefreshCw } from "lucide-react";
 
@@ -29,6 +30,13 @@ export interface UserProfile {
   league: string;
   lastPracticeRewardDate?: string | null;
   msUntilNextHeart?: number;
+  // Profile details (editable in the Profile tab)
+  email?: string | null;
+  avatarUrl?: string | null;
+  bio?: string | null;
+  country?: string | null;
+  learningGoal?: string | null;
+  createdAt?: string | null;
 }
 
 export interface LanguageInfo {
@@ -395,6 +403,17 @@ export default function LingoMasterApp() {
             <VocabularyView
               languageCode={currentLang.code}
               speechCode={currentLang.speechCode || "es-ES"}
+            />
+          )}
+
+          {activeTab === "profile" && user && (
+            <ProfileView
+              user={user}
+              languages={languages}
+              onProfileSaved={(updated) => {
+                setUser((prev) => (prev ? { ...prev, ...updated } : prev));
+                showToast("Profile saved!");
+              }}
             />
           )}
         </main>

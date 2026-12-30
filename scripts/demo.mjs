@@ -40,39 +40,61 @@ const server = new PGLiteSocketServer({ db, path: socketPath, maxConnections: 20
 await server.start();
 console.log(`[demo] Postgres wire server ready on ${socketPath}`);
 
-// 1. Create schema from the committed SQL migrations (idempotent: only when empty).
-const existing = await db.query(
-  "select table_name from information_schema.tables where table_schema = 'public' and table_name = 'users'"
+// 1. Apply pending SQL migrations from ./drizzle, tracked in _demo_migrations so
+//    the existing demo database picks up new migrations on the next start.
+const migrationsDir = path.join(process.cwd(), "drizzle");
+let migrationFiles = [];
+try {
+  migrationFiles = readdirSync(migrationsDir)
+    .filter((f) => f.endsWith(".sql"))
+    .sort();
+} catch {
+  /* no migrations dir */
+}
+if (migrationFiles.length === 0) {
+  console.error(
+    "[demo] no SQL migrations found in ./drizzle — run `npm run db:generate` first (needs DATABASE_URL)."
+  );
+  await server.stop();
+  await db.close();
+  process.exit(1);
+}
+
+await db.exec(
+  "create table if not exists _demo_migrations (tag text primary key, applied_at timestamptz default now())"
 );
-if (existing.rows.length === 0) {
-  const migrationsDir = path.join(process.cwd(), "drizzle");
-  let files = [];
-  try {
-    files = readdirSync(migrationsDir)
-      .filter((f) => f.endsWith(".sql"))
-      .sort();
-  } catch {
-    /* no migrations dir */
+const appliedRows = await db.query("select tag from _demo_migrations");
+const applied = new Set(appliedRows.rows.map((r) => r.tag));
+
+// Databases created before migration tracking existed already have the first
+// migration's schema — baseline it instead of re-running CREATE TABLE.
+if (applied.size === 0) {
+  const usersTable = await db.query(
+    "select table_name from information_schema.tables where table_schema = 'public' and table_name = 'users'"
+  );
+  if (usersTable.rows.length > 0 && migrationFiles.length > 0) {
+    const firstTag = migrationFiles[0].replace(/\.sql$/, "");
+    await db.query("insert into _demo_migrations (tag) values ($1)", [firstTag]);
+    applied.add(firstTag);
+    console.log(`[demo] existing schema detected — baselined ${firstTag}`);
   }
-  if (files.length === 0) {
-    console.error(
-      "[demo] no SQL migrations found in ./drizzle — run `npm run db:generate` first (needs DATABASE_URL)."
-    );
-    await server.stop();
-    await db.close();
-    process.exit(1);
-  }
-  console.log(`[demo] creating schema from ${files.length} migration file(s) …`);
-  for (const file of files) {
+}
+
+const pending = migrationFiles.filter((f) => !applied.has(f.replace(/\.sql$/, "")));
+if (pending.length > 0) {
+  console.log(`[demo] applying ${pending.length} migration(s): ${pending.join(", ")} …`);
+  for (const file of pending) {
+    const tag = file.replace(/\.sql$/, "");
     const sqlText = readFileSync(path.join(migrationsDir, file), "utf8").replace(
       /-->\s*statement-breakpoint/g,
       ""
     );
     await db.exec(sqlText);
+    await db.query("insert into _demo_migrations (tag) values ($1)", [tag]);
   }
-  console.log("[demo] schema created ✔");
+  console.log("[demo] migrations applied ✔");
 } else {
-  console.log("[demo] schema already present — reusing existing demo database");
+  console.log("[demo] schema up to date — reusing existing demo database");
 }
 
 // 2. Seed through the app's own seed runner over the real Postgres wire protocol,

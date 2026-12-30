@@ -10,10 +10,18 @@ import {
   Target,
   BookMarked,
   Sparkles,
+  UserRound,
 } from "lucide-react";
 import { sounds } from "@/lib/sound";
 
-export type NavTab = "learn" | "practice" | "ai-tutor" | "leaderboard" | "quests" | "vocabulary";
+export type NavTab =
+  | "learn"
+  | "practice"
+  | "ai-tutor"
+  | "leaderboard"
+  | "quests"
+  | "vocabulary"
+  | "profile";
 
 interface SidebarProps {
   activeTab: NavTab;
@@ -66,6 +74,13 @@ export function Sidebar({ activeTab, onTabChange, userXp = 120, userDailyGoal = 
       icon: BookMarked,
       color: "text-indigo-500",
       activeBg: "bg-indigo-50 text-indigo-600 border-indigo-300",
+    },
+    {
+      id: "profile" as NavTab,
+      label: "PROFILE",
+      icon: UserRound,
+      color: "text-teal-500",
+      activeBg: "bg-teal-50 text-teal-600 border-teal-300",
     },
   ];
 

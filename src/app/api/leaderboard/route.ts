@@ -32,6 +32,7 @@ export async function GET() {
           id: DEMO_USER_ID,
           name: currentUser.name,
           avatar: currentUser.avatar || "owl",
+          avatarUrl: currentUser.avatarUrl ?? null,
           xp: currentUser.xp,
           streak: currentUser.streak,
           country: "🌟",

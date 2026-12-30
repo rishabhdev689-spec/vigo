@@ -99,6 +99,9 @@ export async function seedDatabase(db: SeedDb) {
     name: "Alex Learner",
     email: "alex@example.com",
     avatar: "owl",
+    bio: "Learning English one lesson at a time.",
+    country: "India",
+    learningGoal: "Speak English confidently at work and while travelling",
     targetLanguage: "en",
     hearts: 5,
     maxHearts: 5,
@@ -114,7 +117,22 @@ export async function seedDatabase(db: SeedDb) {
   await db
     .insert(users)
     .values(defaultUser)
-    .onConflictDoUpdate({ target: users.id, set: defaultUser });
+    .onConflictDoUpdate({
+      target: users.id,
+      // Only reset the demo baseline stats. Everything the learner saved in the
+      // Profile tab (name, email, avatar, photo, bio, country, learning goal) and
+      // their preferences (target language, sound, daily XP goal) are preserved
+      // across restarts and re-seeds.
+      set: {
+        hearts: defaultUser.hearts,
+        maxHearts: defaultUser.maxHearts,
+        gems: defaultUser.gems,
+        xp: defaultUser.xp,
+        streak: defaultUser.streak,
+        lastStreakDate: defaultUser.lastStreakDate,
+        league: defaultUser.league,
+      },
+    });
 
   // 3. Clear and seed Units, Lessons, Exercises
   // Spanish Content

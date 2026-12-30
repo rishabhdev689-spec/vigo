@@ -3,6 +3,7 @@
 A Duolingo-style language learning app built with **Next.js 16 (App Router)**, **PostgreSQL + Drizzle ORM**, **Tailwind CSS 4** and an optional **OpenAI-backed AI tutor** (with a built-in offline coach fallback).
 
 - **9 languages**: English 🇬🇧, Spanish 🇪🇸, French 🇫🇷, Japanese 🇯🇵, German 🇩🇪, Italian 🇮🇹, Portuguese 🇧🇷, Chinese 🇨🇳, Korean 🇰🇷
+- **Profile tab**: customise your name, email, country, learning goal, bio, daily XP goal and avatar, upload a profile photo (stored as a data URL in the DB), and read an "About you / About LingoMaster" summary
 - Progressive learning path (units → lessons → exercises)
 - Exercise types: word bank, translate/type, listening, speaking (Web Speech API), match pairs
 - Gamification: hearts with 30-minute regeneration, XP, gems, streaks, leagues, quests, badges
@@ -142,6 +143,7 @@ src/
     content-zh-ko.ts         Chinese & Korean units/lessons/exercises
   lib/
     languages.ts             Supported language codes + metadata (flags, speech codes, accent keys)
+    profile.ts               Profile validation: avatar list, photo data-URL checks, field limits
     game.ts                  Pure game rules: heart refill, streaks, stars, rewards, ids
     answer.ts                Answer normalisation, grading, word-bank builder, shuffle
     lesson-path.ts           Path state machine (unlock rules, progress %)
@@ -156,9 +158,15 @@ src/
 ## API notes
 
 - **Single-user demo**: every route operates on `DEMO_USER_ID` (`user_default`). There is no auth.
-- **Game economy is server-owned**: `PATCH /api/user` only accepts `targetLanguage`, `soundEnabled`, `dailyGoalXp`. XP, gems, hearts, streak are changed only by `/api/hearts` and `/api/lessons/[lessonId]`.
+- **Game economy is server-owned**: `PATCH /api/user` accepts profile details + `targetLanguage`, `soundEnabled`, `dailyGoalXp` only. XP, gems, hearts and streak are changed only by `/api/hearts` and `/api/lessons/[lessonId]`.
 - **Lesson completion is idempotent**: the first `POST /api/lessons/[lessonId]` awards XP + gems and can advance the streak; repeats return `alreadyCompleted: true` with 0 rewards. Locked lessons are rejected with `403`. `stars` is clamped to 1–3.
 - **Hearts**: 1 heart regenerates per 30 minutes (anchor-based, so no time is lost between polls). `practice_refill` is limited to once per local calendar day (`429` afterwards). `gem_refill` costs 50 gems and is guarded against concurrent double-spend and full hearts.
+- **Profile updates**: `PATCH /api/user` accepts `name`, `email`, `avatar` (one of the emoji ids in
+  `src/lib/profile.ts`), `avatarUrl` (base64 PNG/JPEG/WebP/GIF data URL ≤ ~150 KB, or `null` to remove),
+  `bio`, `country`, `learningGoal`, `targetLanguage`, `soundEnabled` and `dailyGoalXp`. Invalid values return
+  `400` with a readable message; economy fields (`xp`, `gems`, `hearts`, `streak`, `league`) are still rejected.
+  Profile details and preferences (target language, sound, daily XP goal) are preserved across restarts and
+  re-seeds — the seed only resets the demo baseline stats (hearts, gems, XP, streak, league).
 - **AI tutor**: when `OPENAI_API_KEY` is set, chat and explanations call OpenAI. On any failure (or without a key) the offline knowledge base answers in the learner's language (`en`, `es`, `fr`, `ja`, `de`, `it`, `pt`, `zh`, `ko`) with a per-language starting greeting and scenario set.
 
 ## Known limitations
