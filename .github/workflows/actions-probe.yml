@@ -7,14 +7,24 @@ jobs:
     steps:
       - name: Probe android toolchain
         run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
-          for d in /usr/local/lib/android/sdk /opt/android-sdk /usr/lib/android-sdk; do [ -d "$d" ] && echo "FOUND $d"; done
-          SDK=${ANDROID_HOME:-/usr/local/lib/android/sdk}
-          ls "$SDK" || true
-          echo "--- build-tools ---"; ls "$SDK/build-tools" || true
-          echo "--- platforms ---"; ls "$SDK/platforms" || true
-          echo "--- java ---"; java -version 2>&1 | head -2; which javac keytool zip unzip
-          BT=$(ls "$SDK/build-tools" 2>/dev/null | sort -V | tail -1)
-          echo "BT=$BT"; ls "$SDK/build-tools/$BT" | head -20
-          echo "latest platform: $(ls "$SDK/platforms" | sort -V | tail -1)"
+          OUT=probe.txt
+          {
+            echo "ANDROID_HOME=$ANDROID_HOME"
+            echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+            SDK=${ANDROID_HOME:-/usr/local/lib/android/sdk}
+            echo "SDK=$SDK"
+            ls "$SDK" || true
+            echo "--- build-tools ---"; ls "$SDK/build-tools" || true
+            echo "--- platforms ---"; ls "$SDK/platforms" || true
+            echo "--- java ---"; java -version 2>&1 | head -2
+            which javac keytool zip unzip
+            BT=$(ls "$SDK/build-tools" 2>/dev/null | sort -V | tail -1)
+            echo "BT=$BT"
+            ls "$SDK/build-tools/$BT" || true
+            echo "platform: $(ls "$SDK/platforms" | sort -V | tail -1)"
+          } > "$OUT" 2>&1
+          cat "$OUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: probe
+          path: probe.txt
